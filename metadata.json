@@ -1,0 +1,6 @@
+{
+  "name": "AegisGrid",
+  "description": "Event-driven autonomous disaster logistics and supply chain swarm powered by Gemini, Google Maps Routes & Weather APIs, and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

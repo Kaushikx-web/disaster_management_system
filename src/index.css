@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.hatched-track {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.16),
+    rgba(148, 163, 184, 0.16) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.dark .hatched-track {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(148, 163, 184, 0.12),
+    rgba(148, 163, 184, 0.12) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+@keyframes world-corridor-flow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes world-radar-ping {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.72;
+  }
+  75% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes world-continent-drift {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes world-meridian-sweep {
+  0% {
+    transform: translateX(-220px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.35;
+  }
+  82% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(1420px);
+    opacity: 0;
+  }
+}
+
+.animate-corridor-flow {
+  animation: world-corridor-flow 2.4s linear infinite;
+}
+
+.animate-world-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-radar-ping 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-world-drift {
+  animation: world-continent-drift 9s ease-in-out infinite;
+}
+
+.animate-world-sweep {
+  animation: world-meridian-sweep 11s ease-in-out infinite;
+}
+
+@keyframes world-cyclone-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes world-rain-fall {
+  0% {
+    transform: translate(0px, -10px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-12px, 18px);
+    opacity: 0;
+  }
+}
+
+@keyframes world-seismic-shock {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes world-ember-rise {
+  0% {
+    transform: translateY(4px) scale(0.85);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-22px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes world-quake-jitter {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-1.5px, 1px); }
+  40% { transform: translate(1.5px, -1px); }
+  60% { transform: translate(-1px, -1.5px); }
+  80% { transform: translate(1px, 1.5px); }
+}
+
+.animate-cyclone-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-cyclone-spin 7.5s linear infinite;
+}
+
+.animate-rain-fall {
+  animation: world-rain-fall 1.3s linear infinite;
+}
+
+.animate-seismic-shock {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-seismic-shock 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-ember-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: world-ember-rise 2.1s ease-out infinite;
+}
+
+.animate-quake-jitter {
+  animation: world-quake-jitter 0.9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,272 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Global Hardened Primitives ─────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'giri.koushik0401@gmail.com'
+      );
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // ── Validation Blueprints ──────────────────────────────────────────────
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['dispatcher', 'supplier', 'driver']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && data.uid == uid
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDepot(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'region', 'operationalStatus',
+          'lat', 'lng', 'water_liters', 'medical_kits', 'generators', 'dry_rations',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'region', 'operationalStatus',
+          'lat', 'lng', 'water_liters', 'medical_kits', 'generators', 'dry_rations',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.region is string && data.region.size() >= 1 && data.region.size() <= 80
+        && data.operationalStatus in ['ONLINE', 'CONSTRAINED', 'OFFLINE']
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.water_liters is int && data.water_liters >= 0 && data.water_liters <= 1000000
+        && data.medical_kits is int && data.medical_kits >= 0 && data.medical_kits <= 1000000
+        && data.generators is int && data.generators >= 0 && data.generators <= 1000000
+        && data.dry_rations is int && data.dry_rations >= 0 && data.dry_rations <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIncident(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'code', 'shelterName', 'category', 'quantity',
+          'priority', 'status', 'assignedTruckId', 'etaMinutes',
+          'isSplitOrder', 'acknowledgedByDriver', 'summary', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'code', 'shelterName', 'category', 'quantity',
+          'priority', 'status', 'assignedTruckId', 'etaMinutes',
+          'isSplitOrder', 'acknowledgedByDriver', 'summary', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.shelterName is string && data.shelterName.size() >= 1 && data.shelterName.size() <= 120
+        && data.category in ['water_liters', 'medical_kits', 'generators', 'dry_rations']
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 100000
+        && data.priority in ['CRITICAL_MEDICAL', 'URGENT_RELIEF', 'STANDARD']
+        && data.status in ['PENDING', 'DISPATCHED', 'REROUTED_SAFE', 'SPLIT_FULFILLED', 'COMPLETED']
+        && isValidId(data.assignedTruckId)
+        && data.etaMinutes is number && data.etaMinutes >= 0 && data.etaMinutes <= 10000
+        && data.isSplitOrder is bool
+        && data.acknowledgedByDriver is bool
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHazard(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'eventType', 'severity', 'title',
+          'areaName', 'description', 'sourceName', 'sourceUri', 'isSimulated', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'eventType', 'severity', 'title',
+          'areaName', 'description', 'sourceName', 'sourceUri', 'isSimulated', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.eventType in ['FLASH_FLOOD', 'HIGH_WIND', 'ROAD_CLOSURE', 'LANDSLIDE', 'NONE']
+        && data.severity in ['MINOR', 'MODERATE', 'SEVERE', 'EXTREME']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.areaName is string && data.areaName.size() >= 1 && data.areaName.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+        && data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120
+        && data.sourceUri is string && data.sourceUri.size() >= 1 && data.sourceUri.size() <= 300
+        && data.isSimulated is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'auditId', 'ownerId', 'incidentId', 'truckId', 'triggerType',
+          'summary', 'geminiCallsUsed', 'latencyMs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'auditId', 'ownerId', 'incidentId', 'truckId', 'triggerType',
+          'summary', 'geminiCallsUsed', 'latencyMs', 'createdAt'
+        ])
+        && isValidId(data.auditId)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.incidentId)
+        && isValidId(data.truckId)
+        && data.triggerType in ['SOS_DISPATCH', 'FLOOD_SURGE_REROUTE', 'SPLIT_ALLOCATION', 'DRIVER_ACK']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500
+        && data.geminiCallsUsed is int && data.geminiCallsUsed >= 0 && data.geminiCallsUsed <= 10
+        && data.latencyMs is int && data.latencyMs >= 0 && data.latencyMs <= 120000
+        && data.createdAt is timestamp;
+    }
+
+    // ── Collection Rules ───────────────────────────────────────────────────
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create, update: if isVerified() && isValidId(userId) && isValidId(docId) && docId == 'info'
+          && (isOwner(userId) || isAdmin())
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+    }
+
+    match /depots/{depotId} {
+      allow get: if isValidId(depotId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(depotId)
+        && incoming().id == depotId
+        && isValidDepot(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(depotId)
+        && isValidDepot(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid && getUserRole() == 'dispatcher'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['water_liters', 'medical_kits', 'generators', 'dry_rations', 'operationalStatus', 'updatedAt'])) ||
+          (existing().ownerId == request.auth.uid && getUserRole() == 'supplier'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['water_liters', 'medical_kits', 'generators', 'dry_rations', 'operationalStatus', 'updatedAt']))
+        );
+      allow delete: if isValidId(depotId) && isAdmin();
+    }
+
+    match /incidents/{incidentId} {
+      allow get: if isValidId(incidentId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(incidentId)
+        && incoming().id == incidentId
+        && isValidIncident(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(incidentId)
+        && isValidIncident(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (existing().status != 'COMPLETED' && existing().ownerId == request.auth.uid && getUserRole() == 'dispatcher'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedTruckId', 'etaMinutes', 'isSplitOrder', 'acknowledgedByDriver', 'summary', 'updatedAt'])) ||
+          (existing().status != 'COMPLETED' && existing().ownerId == request.auth.uid && getUserRole() == 'driver'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledgedByDriver', 'status', 'updatedAt']))
+        );
+      allow delete: if isValidId(incidentId) && isAdmin();
+    }
+
+    match /hazards/{hazardId} {
+      allow get: if isValidId(hazardId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(hazardId)
+        && incoming().id == hazardId
+        && isValidHazard(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(hazardId) && isAdmin();
+    }
+
+    match /audit_logs/{auditId} {
+      allow get: if isValidId(auditId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(auditId)
+        && incoming().auditId == auditId
+        && isValidAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(auditId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, create, update, delete: if false;
+    }
+  }
+}

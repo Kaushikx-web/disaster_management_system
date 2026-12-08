@@ -1,0 +1,302 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated operator profile and active RBAC role for AegisGrid.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["dispatcher", "supplier", "driver"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record containing operator email address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "WarehouseDepot": {
+      "title": "WarehouseDepot",
+      "description": "Regional supply depot with real-time stock quantities.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "operationalStatus": {
+          "type": "string",
+          "enum": ["ONLINE", "CONSTRAINED", "OFFLINE"]
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "water_liters": { "type": "integer" },
+        "medical_kits": { "type": "integer" },
+        "generators": { "type": "integer" },
+        "dry_rations": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "region",
+        "operationalStatus",
+        "lat",
+        "lng",
+        "water_liters",
+        "medical_kits",
+        "generators",
+        "dry_rations",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReliefIncident": {
+      "title": "ReliefIncident",
+      "description": "Active emergency relief dispatch, allocation, and safe-corridor route state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": { "type": "string", "maxLength": 32 },
+        "shelterName": { "type": "string", "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["water_liters", "medical_kits", "generators", "dry_rations"]
+        },
+        "quantity": { "type": "integer" },
+        "priority": {
+          "type": "string",
+          "enum": ["CRITICAL_MEDICAL", "URGENT_RELIEF", "STANDARD"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "DISPATCHED", "REROUTED_SAFE", "SPLIT_FULFILLED", "COMPLETED"]
+        },
+        "assignedTruckId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "etaMinutes": { "type": "number" },
+        "isSplitOrder": { "type": "boolean" },
+        "acknowledgedByDriver": { "type": "boolean" },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "code",
+        "shelterName",
+        "category",
+        "quantity",
+        "priority",
+        "status",
+        "assignedTruckId",
+        "etaMinutes",
+        "isSplitOrder",
+        "acknowledgedByDriver",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HazardEvent": {
+      "title": "HazardEvent",
+      "description": "Weather or infrastructure hazard alert emitted by Sentinel Agent.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["FLASH_FLOOD", "HIGH_WIND", "ROAD_CLOSURE", "LANDSLIDE", "NONE"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["MINOR", "MODERATE", "SEVERE", "EXTREME"]
+        },
+        "title": { "type": "string", "maxLength": 120 },
+        "areaName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "sourceName": { "type": "string", "maxLength": 120 },
+        "sourceUri": { "type": "string", "maxLength": 300 },
+        "isSimulated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "eventType",
+        "severity",
+        "title",
+        "areaName",
+        "description",
+        "sourceName",
+        "sourceUri",
+        "isSimulated",
+        "createdAt"
+      ]
+    },
+    "DispatchAuditLog": {
+      "title": "DispatchAuditLog",
+      "description": "Immutable dispatch audit ledger row recorded by Coordinator Agent.",
+      "type": "object",
+      "properties": {
+        "auditId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "incidentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "truckId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "triggerType": {
+          "type": "string",
+          "enum": ["SOS_DISPATCH", "FLOOD_SURGE_REROUTE", "SPLIT_ALLOCATION", "DRIVER_ACK"]
+        },
+        "summary": { "type": "string", "maxLength": 500 },
+        "geminiCallsUsed": { "type": "integer" },
+        "latencyMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "auditId",
+        "ownerId",
+        "incidentId",
+        "truckId",
+        "triggerType",
+        "summary",
+        "geminiCallsUsed",
+        "latencyMs",
+        "createdAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Admin role assignment document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public operator profile and active RBAC role."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "PII-isolated private user metadata (email)."
+    },
+    "/depots/{depotId}": {
+      "schema": { "$ref": "#/entities/WarehouseDepot" },
+      "description": "Regional supply depot inventory documents."
+    },
+    "/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/ReliefIncident" },
+      "description": "Active SOS relief dispatch incidents."
+    },
+    "/hazards/{hazardId}": {
+      "schema": { "$ref": "#/entities/HazardEvent" },
+      "description": "Weather and flood surge hazard records."
+    },
+    "/audit_logs/{auditId}": {
+      "schema": { "$ref": "#/entities/DispatchAuditLog" },
+      "description": "Immutable dispatch coordinator audit trail."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Administrator registry for privileged RBAC overrides."
+    }
+  }
+}
